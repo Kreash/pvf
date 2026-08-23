@@ -72,9 +72,9 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z]{2}:[a-z0-9-]+:(noun|verb|adj|adv|pron|prep|conj|interj|other|unknown):[a-f0-9]{8}$",
-          "description": "Уникальный детерминированный идентификатор слова в формате language:lemma:pos:hash",
-          "examples": ["en:accomplish:verb:a1b2c3d4", "en:bank:noun:5a6b7c8d"]
+          "pattern": "^[a-z]{2}:[\\s\\S]+:(adj|adp|adv|aux|cconj|det|intj|noun|num|part|pron|propn|punct|sconj|sym|verb|x|unknown):[a-f0-9]{8}$",
+          "description": "Уникальный детерминированный идентификатор слова в формате language:lemma:pos:hash. Разбирается СПРАВА: язык до первого двоеточия, хеш после последнего, часть речи между двумя последними, лемма — всё остальное (лемма может содержать двоеточия и пробелы)",
+          "examples": ["en:accomplish:verb:d41d8cd9", "en:bank:noun:d41d8cd9"]
         },
         "word": {
           "type": "string",
@@ -88,12 +88,11 @@
         },
         "pos": {
           "type": "string",
-          "enum": ["noun", "verb", "adj", "adv", "pron", "prep", "conj", "interj", "other", "unknown"],
-          "description": "Часть речи"
+          "enum": ["adj", "adp", "adv", "aux", "cconj", "det", "intj", "noun", "num", "part", "pron", "propn", "punct", "sconj", "sym", "verb", "x", "unknown"],
+          "description": "Часть речи по стандарту Universal Dependencies (17 тегов UPOS в нижнем регистре) плюс unknown для случая, когда часть речи не определена"
         },
         "sense": {
           "type": "string",
-          "maxLength": 16,
           "description": "Ключ для разрешения полисемии (отсутствует для первого значения слова)",
           "examples": ["берег", "банк"]
         },

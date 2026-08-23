@@ -67,7 +67,7 @@
 
 | Field | Type | Description | Example |
 |-------|------|-------------|---------|
-| `id` | string | Unique identifier | `"en:accomplish:verb:a1b2c3d4"` |
+| `id` | string | Unique identifier | `"en:accomplish:verb:d41d8cd9"` |
 | `word` | string | The word form as encountered | `"accomplished"` |
 | `lemma` | string | Base form, used for deduplication | `"accomplish"` |
 | `translations` | array | Translations with priorities | See below |
@@ -98,35 +98,63 @@ language:lemma:pos:hash
 ### Components
 
 - **language** — language code (ISO 639-1): `en`, `ru`, `es`
-- **lemma** — base form of the word in lowercase: `accomplish`, `bank`
-- **pos** — part of speech: `noun`, `verb`, `adj`, `adv`, `pron`, `prep`, `conj`, `interj`, `other`, `unknown`
-- **hash** — 8-character hex hash (first 8 characters of the MD5 of `language:lemma:pos:sense`)
+- **lemma** — base form of the word, NFC-normalized and lowercased: `accomplish`, `читать`, `go ahead`
+- **pos** — part of speech, one of the values listed below
+- **hash** — first 8 hex characters of the MD5 of `sense` (see below)
 
-### Examples
+The lemma segment may contain **any character**, including spaces and colons.
+
+An ID always has four components, but may hold more than three colons when the lemma
+contains one. It is therefore read **from the right**: `language` before the first colon,
+`hash` after the last, `pos` between the last two, `lemma` everything in between.
+So `en:x:verb:abcdef12:noun:12345678` gives `lemma = "x:verb:abcdef12"`.
+
+### Hash
+
+The hash encodes **`sense` and nothing else** — the key that tells apart different
+meanings of one word (see [Polysemy](#polysemy-sense)).
 
 ```
-en:accomplish:verb:a1b2c3d4
-en:bank:noun:5a6b7c8d           # bank = financial institution
-en:bank:noun:7f8e9d0a           # bank = river bank (sense="берег")
-ru:читать:verb:1f2e3d4c
+hash = md5(utf8(sense))[:8]          # lowercase hex
 ```
+
+Two rules make it reproducible across implementations:
+
+1. `sense` enters the hash **NFC-normalized and lowercased** — the same value as stored in
+   the record. The hash is therefore verifiable from the file itself.
+2. When `sense` is absent, the hash is taken over the **empty string**, which always
+   gives `d41d8cd9`.
 
 ---
 
 ## Part of speech (pos)
 
-| Value | Description |
-|-------|-------------|
-| `noun` | Noun |
-| `verb` | Verb |
-| `adj` | Adjective |
-| `adv` | Adverb |
-| `pron` | Pronoun |
-| `prep` | Preposition |
-| `conj` | Conjunction |
-| `interj` | Interjection |
-| `other` | Other |
-| `unknown` | Unknown |
+PVF uses the [Universal Dependencies](https://universaldependencies.org/u/pos/) UPOS tag
+set — 17 tags, lowercased — plus one PVF-specific value.
+
+| Value | Description | Class |
+|-------|-------------|-------|
+| `adj` | Adjective | open |
+| `adv` | Adverb | open |
+| `intj` | Interjection | open |
+| `noun` | Noun | open |
+| `propn` | Proper noun | open |
+| `verb` | Verb | open |
+| `adp` | Adposition (preposition or postposition) | closed |
+| `aux` | Auxiliary | closed |
+| `cconj` | Coordinating conjunction | closed |
+| `det` | Determiner | closed |
+| `num` | Numeral | closed |
+| `part` | Particle | closed |
+| `pron` | Pronoun | closed |
+| `sconj` | Subordinating conjunction | closed |
+| `punct` | Punctuation | other |
+| `sym` | Symbol | other |
+| `x` | Cannot be assigned a category | other |
+| `unknown` | **PVF-specific.** Part of speech not determined | — |
+
+`x` and `unknown` differ: `x` means the word belongs to no part of speech at all,
+`unknown` means it has not been determined.
 
 ---
 
@@ -225,13 +253,13 @@ The `sense` field distinguishes **homonyms** — words that share a lemma and pa
 ### Usage rule
 
 - **First meaning encountered:** `sense` is absent (the field is omitted)
-- **Second and subsequent meanings:** `sense` holds a short key (up to 16 characters)
+- **Second and subsequent meanings:** `sense` holds a distinguishing key
 
 ### Example: the word "bank"
 
 ```json
 {
-  "id": "en:bank:noun:5a6b7c8d",
+  "id": "en:bank:noun:d41d8cd9",
   "word": "bank",
   "lemma": "bank",
   "pos": "noun",
@@ -244,7 +272,7 @@ The `sense` field distinguishes **homonyms** — words that share a lemma and pa
 
 ```json
 {
-  "id": "en:bank:noun:7f8e9d0a",
+  "id": "en:bank:noun:9b4ab941",
   "word": "bank",
   "lemma": "bank",
   "pos": "noun",
@@ -297,7 +325,7 @@ Every platform should get its own extension specification (e.g. `lingualeo.pvfe.
   },
   "words": [
     {
-      "id": "en:run:verb:abc12345",
+      "id": "en:run:unknown:d41d8cd9",
       "word": "run",
       "lemma": "run",
       "translations": [
@@ -324,7 +352,7 @@ Every platform should get its own extension specification (e.g. `lingualeo.pvfe.
   },
   "words": [
     {
-      "id": "en:accomplish:verb:a1b2c3d4",
+      "id": "en:accomplish:verb:d41d8cd9",
       "word": "accomplish",
       "lemma": "accomplish",
       "pos": "verb",

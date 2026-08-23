@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pvf.vocab/extensions/lingualeo/v1.0",
+  "title": "LinguaLeo Platform Source Extension",
+  "description": "Расширение для хранения платформо-специфичных данных LinguaLeo",
+  "type": "object",
+  "required": ["extension_type", "platform", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "extension_type": {
+      "type": "string",
+      "const": "platform_source",
+      "description": "Тип расширения"
+    },
+    "platform": {
+      "type": "string",
+      "const": "lingualeo",
+      "description": "Название платформы"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Версия расширения",
+      "examples": ["1.0"]
+    },
+    "imported_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Дата и время импорта из LinguaLeo"
+    },
+    "total_words_imported": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Общее количество импортированных слов"
+    },
+    "words": {
+      "type": "array",
+      "description": "Массив слов с платформо-специфичными данными LinguaLeo",
+      "items": {
+        "$ref": "#/definitions/lingualeo_word"
+      }
+    }
+  },
+  "definitions": {
+    "lingualeo_word": {
+      "type": "object",
+      "required": ["word_id", "lingualeo_id", "progress", "learning_status"],
+      "additionalProperties": false,
+      "properties": {
+        "word_id": {
+          "type": "string",
+          "description": "Ссылка на word.id из базового PVF формата"
+        },
+        "lingualeo_id": {
+          "type": "integer",
+          "description": "Оригинальный ID слова в системе LinguaLeo"
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Детальный прогресс изучения в LinguaLeo (0=новое, 1-3=изучается, 4=освоено)"
+        },
+        "learning_status": {
+          "type": "integer",
+          "enum": [0, 1, 2],
+          "description": "Общий статус изучения (0=не изучено, 1=изучается, 2=освоено)"
+        },
+        "created_timestamp": {
+          "type": "integer",
+          "description": "Unix timestamp первого добавления слова в LinguaLeo"
+        },
+        "word_type": {
+          "type": "integer",
+          "enum": [1, 2],
+          "description": "Тип записи (1=одиночное слово, 2=фраза)"
+        },
+        "word_lemma_id": {
+          "type": "integer",
+          "description": "ID леммы (базовой формы слова) в системе LinguaLeo"
+        },
+        "word_sets": {
+          "type": "array",
+          "description": "Наборы/словари LinguaLeo, в которых находится слово",
+          "items": {
+            "$ref": "#/definitions/word_set"
+          }
+        },
+        "pronunciation_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL аудиопроизношения из LinguaLeo"
+        },
+        "picture_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL картинки из LinguaLeo"
+        },
+        "association": {
+          "type": "string",
+          "description": "Пользовательская ассоциация для запоминания"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Источник/происхождение слова"
+        },
+        "group": {
+          "type": "string",
+          "description": "Временная группа LinguaLeo (year_1, year_2, year_5 и т.д.)"
+        }
+      }
+    },
+    "word_set": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "ID набора слов в LinguaLeo"
+        },
+        "name": {
+          "type": "string",
+          "description": "Название набора/словаря"
+        },
+        "count_words": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Количество слов в наборе"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "pvf_version": "1.0",
+  "metadata": {
+    "source_language": "en",
+    "target_language": "ru"
+  },
+  "words": [
+    {
+      "id": "en:run:verb:abc12345",
+      "word": "run",
+      "lemma": "run",
+      "translations": [
+        {"text": "бежать", "priority": 1}
+      ],
+      "progress": 0.5
+    }
+  ]
+}

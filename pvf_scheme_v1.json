@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pvf.vocab/schema/v1.0",
+  "title": "Personal Vocabulary Format (PVF)",
+  "description": "Универсальный формат обмена персональными словарями между платформами изучения языков",
+  "type": "object",
+  "required": ["pvf_version", "metadata", "words"],
+  "additionalProperties": false,
+  "properties": {
+    "pvf_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Версия формата PVF",
+      "examples": ["1.0"]
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["source_language", "target_language"],
+      "additionalProperties": true,
+      "properties": {
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Дата и время создания файла в формате ISO 8601"
+        },
+        "modified_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Дата и время последнего изменения"
+        },
+        "source_language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$",
+          "description": "Код исходного языка по ISO 639-1",
+          "examples": ["en", "ru", "es", "de", "fr", "ja"]
+        },
+        "target_language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}$",
+          "description": "Код целевого языка по ISO 639-1",
+          "examples": ["ru", "en", "es", "de", "fr", "ja"]
+        },
+        "total_words": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Общее количество слов в словаре"
+        },
+        "description": {
+          "type": "string",
+          "description": "Описание словаря"
+        }
+      }
+    },
+    "words": {
+      "type": "array",
+      "description": "Массив словарных записей",
+      "items": {
+        "$ref": "#/definitions/word_entry"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Опциональные расширения формата (теги, платформенные данные и т.д.)",
+      "additionalProperties": true
+    }
+  },
+  "definitions": {
+    "word_entry": {
+      "type": "object",
+      "required": ["id", "word", "lemma", "translations", "progress"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]{2}:[a-z0-9-]+:(noun|verb|adj|adv|pron|prep|conj|interj|other|unknown):[a-f0-9]{8}$",
+          "description": "Уникальный детерминированный идентификатор слова в формате language:lemma:pos:hash",
+          "examples": ["en:accomplish:verb:a1b2c3d4", "en:bank:noun:5a6b7c8d"]
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Слово в той форме, в которой оно встретилось пользователю"
+        },
+        "lemma": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Каноническая (базовая) форма слова для дедупликации"
+        },
+        "pos": {
+          "type": "string",
+          "enum": ["noun", "verb", "adj", "adv", "pron", "prep", "conj", "interj", "other", "unknown"],
+          "description": "Часть речи"
+        },
+        "sense": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Ключ для разрешения полисемии (отсутствует для первого значения слова)",
+          "examples": ["берег", "банк"]
+        },
+        "translations": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Массив переводов слова с приоритетами",
+          "items": {
+            "$ref": "#/definitions/translation"
+          }
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Универсальный прогресс изучения: 0.0 (не изучено) - 1.0 (освоено)"
+        },
+        "transcription": {
+          "type": "string",
+          "description": "Фонетическая транскрипция в формате IPA",
+          "examples": ["/əˈkʌmplɪʃ/", "/bæŋk/"]
+        },
+        "word_variants": {
+          "type": "array",
+          "description": "Различные варианты написания или формы слова",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "first_seen": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Дата и время первого добавления слова в словарь"
+        },
+        "last_reviewed": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Дата и время последнего повторения слова"
+        },
+        "examples": {
+          "type": "array",
+          "description": "Примеры использования слова в контексте",
+          "items": {
+            "$ref": "#/definitions/example"
+          }
+        },
+        "cefr_level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "Уровень сложности по шкале CEFR (A1-C2)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Личные заметки пользователя о слове"
+        }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "required": ["text", "priority"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Текст перевода"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Приоритет перевода (1 = основной, 2+ = альтернативные)"
+        }
+      }
+    },
+    "example": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Предложение-пример на исходном языке"
+        },
+        "translation": {
+          "type": "string",
+          "description": "Перевод примера на целевой язык"
+        }
+      }
+    }
+  }
+}
